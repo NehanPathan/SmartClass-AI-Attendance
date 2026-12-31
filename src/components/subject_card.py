@@ -1,32 +1,22 @@
+import html
+
 import streamlit as st
 
 
-def subject_card(name, code, section, stats=None, footer_callback=None):
-    html = f"""
-<div style="background:white; border-left: 8px solid #EB459E; padding:25px; border-radius: 20px; border: 1px solid black; margin-bottom:20px;">
-<h3 style="margin:0; color: #1e293b; font-size: 1.5rem ">{name}</h3>
-<p style="color:#64748b; margin:10px 0;">Code : <span style="background:#E0E3FF; color:#5865F2; padding:2px 8px; border-radius:5px;">{code} </span> | Section : {section}</p>
-"""
-
+def subject_card(name, code, section, stats=None, footer_callback=None, key=None):
+    """Bordered card for a subject. stats: list of (label, value)."""
+    stats_html = ""
     if stats:
-        html += """
-<div style="display:flex; gap:8px; flex-wrap:wrap;">
-"""
-        for icon, label, value in stats:
-            html += f"""
-<div style="background:#fce7f3; color:#1e293b; padding:5px 12px; border-radius:12px; font-size:0.9rem;">
-    {icon} <b>{value}</b> {label}
-</div>
-"""
-        html += """
-</div>
-"""
+        stats_html = '<div class="sc-stats">' + "".join(
+            f'<div><div class="sc-stat-value">{value}</div><div class="sc-stat-label">{label}</div></div>'
+            for label, value in stats
+        ) + "</div>"
 
-    html += """
-</div>
-"""
-
-    st.markdown(html, unsafe_allow_html=True)
-
-    if footer_callback:
-        footer_callback()
+    with st.container(border=True, key=f"card_subject_{key or code}"):
+        st.html(
+            f'<p class="sc-card-title">{html.escape(str(name))}</p>'
+            f'<div class="sc-meta"><span class="sc-code">{html.escape(str(code))}</span>'
+            f"<span>Section {html.escape(str(section))}</span></div>{stats_html}"
+        )
+        if footer_callback:
+            footer_callback()

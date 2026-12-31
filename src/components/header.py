@@ -1,33 +1,21 @@
+import html
+
 import streamlit as st
 
-
-def header_home():
-
-    logo_url = "https://i.ibb.co/YTYGn5qV/logo.png"
-
-    st.markdown(
-        f"""
-        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:30px; margin-top:30px">
-            <img src='{logo_url}' style='height:100px;' />
-            <h1 style='text-align:center; color:#E0E3FF'>SNAP<br/>CLASS</h1>
-        </div>
-
-                """,
-        unsafe_allow_html=True,
-    )
+BRAND_MARK = '<span class="sc-brand-mark"></span>'  # icon drawn in base_layout.py CSS
 
 
-def header_dashboard():
-
-    logo_url = "https://i.ibb.co/YTYGn5qV/logo.png"
-
-    st.markdown(
-        f"""
-        <div style="display:flex; align-items:center; justify-content:center; gap:10px">
-            <img src='{logo_url}' style='height:85px;' />
-            <h2 style='text-align:left; color:#5865F2'>SNAP<br/>CLASS</h1>
-        </div>
-
-                """,
-        unsafe_allow_html=True,
-    )
+def header(action_label=None, on_action=None, user_name=None, user_role=None):
+    """Top bar: brand on the left, optional signed-in user + one action on the right."""
+    # Horizontal container (not columns) so the bar stays on one row on mobile.
+    with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+        st.html(f'<div class="sc-brand">{BRAND_MARK}SmartClass</div>', width="content")
+        with st.container(horizontal=True, vertical_alignment="center", width="content"):
+            if user_name:
+                st.html(
+                    f'<div class="sc-user"><b>{html.escape(user_name)}</b><br/>{user_role or ""}</div>',
+                    width="content",
+                )
+            if action_label and st.button(action_label, key="header_action", type="secondary"):
+                on_action()
+                st.rerun()

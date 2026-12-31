@@ -1,30 +1,25 @@
-import streamlit as st
-
-import segno
 import io
 
+import segno
+import streamlit as st
 
-@st.dialog("Share Class Link")
+APP_URL = "https://smartclass-attendance.streamlit.app"
+
+
+@st.dialog("Invite students")
 def share_subject_dialog(subject_name, subject_code):
-    app_domain = "smartclass-attendance.streamlit.app"
-    join_url = f"{app_domain}/?join-code={subject_code}"
-
-    st.header("Scan to Join")
-
-    qr = segno.make(join_url)
+    join_url = f"{APP_URL}/?join-code={subject_code}"
 
     out = io.BytesIO()
+    segno.make(join_url).save(out, kind="png", scale=10, border=2)
 
-    qr.save(out, kind="png", scale=10, border=1)
+    st.markdown(f"Students can scan the code or open the link to join **{subject_name}**.")
 
-    col1, col2 = st.columns(2)
-
+    col1, col2 = st.columns([1, 1], vertical_alignment="center")
     with col1:
-        st.markdown("### Copy Link")
-        st.code(join_url, language="text")
-        st.code(subject_code, language="text")
-        st.info("Copy this link to share on Whatsapp or Email")
-
+        st.image(out.getvalue(), width="stretch")
     with col2:
-        st.markdown("### Scan to Join")
-        st.image(out.getvalue(), caption="QRCODE for class joining")
+        st.caption("Invite link")
+        st.code(join_url, language=None, wrap_lines=True)
+        st.caption("Subject code")
+        st.code(subject_code, language=None)

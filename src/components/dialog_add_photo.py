@@ -1,56 +1,41 @@
 import streamlit as st
-from src.database.db import enroll_student_to_subject
-from src.database.config import supabase
 from PIL import Image
-import time
 
 
-@st.dialog("Capture or upload photos")
+@st.dialog("Add classroom photos")
 def add_photos_dialog():
+    st.caption("Capture or upload one or more photos of the class. Every recognised face is marked present.")
 
-    st.write("Add classroom photos to scan for attendance")
+    source = st.segmented_control(
+        "Source",
+        options=["camera", "upload"],
+        format_func={"camera": ":material/photo_camera: Camera", "upload": ":material/upload: Upload"}.get,
+        default="camera",
+        required=True,
+        label_visibility="collapsed",
+        key="photo_tab",
+    )
 
-    if "photo_tab" not in st.session_state:
-        st.session_state.photo_tab = "camera"
-
-    t1, t2 = st.columns(2)
-
-    with t1:
-        type_camera = (
-            "primary" if st.session_state.photo_tab == "camera" else "tertiary"
-        )
-        if st.button("Camera", type=type_camera, width="stretch"):
-            st.session_state.photo_tab = "camera"
-
-    with t2:
-        type_upload = (
-            "primary" if st.session_state.photo_tab == "upload" else "tertiary"
-        )
-        if st.button("Upload photos", type=type_upload, width="stretch"):
-            st.session_state.photo_tab = "upload"
-
-    if st.session_state.photo_tab == "camera":
-        cam_photo = st.camera_input("Take Snapshot", key="dialog_cam")
+    if source == "camera":
+        cam_photo = st.camera_input("Take a photo", key="dialog_cam", label_visibility="collapsed")
         if cam_photo:
             st.session_state.attendance_images.append(Image.open(cam_photo))
-            st.toast("Photo Captured")
+            st.toast("Photo added")
             st.rerun()
 
-    if st.session_state.photo_tab == "upload":
+    else:
         uploaded_files = st.file_uploader(
-            "choose image files",
+            "Upload images",
             type=["jpg", "png", "jpeg"],
             accept_multiple_files=True,
             key="dialog_upload",
+            label_visibility="collapsed",
         )
-
         if uploaded_files:
             for f in uploaded_files:
                 st.session_state.attendance_images.append(Image.open(f))
-
-            st.toast("Photo Uploaded Successfully")
+            st.toast(f"{len(uploaded_files)} photo(s) added")
             st.rerun()
 
-    st.divider()
     if st.button("Done", type="primary", width="stretch"):
         st.rerun()
