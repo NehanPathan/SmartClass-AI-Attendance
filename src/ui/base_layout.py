@@ -35,6 +35,26 @@ _CSS = """
         var(--sc-bg);
 }
 
+/* Keep Streamlit's built-in labels and entered values readable in every theme. */
+.stApp label,
+.stApp [data-testid="stWidgetLabel"],
+.stApp [data-testid="stWidgetLabel"] p,
+.stApp [data-testid="stMarkdownContainer"] p {
+    color: var(--sc-text);
+}
+.stApp input,
+.stApp textarea,
+.stApp [role="combobox"] {
+    color: var(--sc-text) !important;
+    -webkit-text-fill-color: var(--sc-text) !important;
+}
+.stApp input::placeholder,
+.stApp textarea::placeholder {
+    color: #71717A !important;
+    -webkit-text-fill-color: #71717A !important;
+    opacity: 1;
+}
+
 .block-container, [data-testid="stMainBlockContainer"] {
     max-width: 1120px !important;
     padding: 1.25rem 2rem 3rem !important;
@@ -56,13 +76,16 @@ button[kind="primaryFormSubmit"], button[kind="secondaryFormSubmit"] {
     min-height: 2.5rem;
     transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease !important;
 }
-button[kind="primary"], button[kind="primaryFormSubmit"] {
+button[kind="primary"], button[kind="primaryFormSubmit"],
+button[data-testid^="stBaseButton-primary"] {
     background: var(--sc-accent) !important;
     border: 1px solid var(--sc-accent) !important;
     color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
     box-shadow: 0 1px 2px rgba(79, 70, 229, .25), inset 0 1px 0 rgba(255, 255, 255, .12);
 }
-button[kind="primary"]:hover, button[kind="primaryFormSubmit"]:hover {
+button[kind="primary"]:hover, button[kind="primaryFormSubmit"]:hover,
+button[data-testid^="stBaseButton-primary"]:hover {
     background: var(--sc-accent-hover) !important;
     border-color: var(--sc-accent-hover) !important;
 }
@@ -95,6 +118,12 @@ button:disabled { opacity: .5; box-shadow: none !important; }
     background-color: var(--sc-surface) !important;
     border-color: var(--sc-border) !important;
     box-shadow: var(--sc-shadow);
+}
+[data-testid="stTextInputRootElement"] input,
+[data-testid="stTextAreaRootElement"] textarea {
+    color: var(--sc-text) !important;
+    -webkit-text-fill-color: var(--sc-text) !important;
+    caret-color: var(--sc-accent) !important;
 }
 [data-testid="stTextInputRootElement"]:focus-within, [data-testid="stTextAreaRootElement"]:focus-within,
 [data-testid="stSelectbox"] > div > div:focus-within {

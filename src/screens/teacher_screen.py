@@ -280,12 +280,15 @@ def teacher_screen_login():
             submitted = st.form_submit_button("Sign in", type="primary", width="stretch")
 
         if submitted:
-            if login_teacher(teacher_username, teacher_pass):
-                st.toast("Signed in")
-                time.sleep(0.5)
-                st.rerun()
-            else:
-                st.error("Invalid username or password.")
+            try:
+                if login_teacher(teacher_username, teacher_pass):
+                    st.toast("Signed in")
+                    time.sleep(0.5)
+                    st.rerun()
+                else:
+                    st.error("Invalid username or password.")
+            except Exception:
+                st.error("We couldn't reach the sign-in service. Check your connection and try again.")
 
         with st.container(horizontal=True, horizontal_alignment="center", vertical_alignment="center"):
             st.caption("New to SmartClass?", width="content")
@@ -297,12 +300,12 @@ def teacher_screen_login():
 def register_teacher(teacher_username, teacher_name, teacher_pass, teacher_pass_confirm):
     if not teacher_username or not teacher_name or not teacher_pass:
         return False, "All fields are required."
-    if check_teacher_exists(teacher_username):
-        return False, "That username is already taken."
     if teacher_pass != teacher_pass_confirm:
         return False, "Passwords don't match."
 
     try:
+        if check_teacher_exists(teacher_username):
+            return False, "That username is already taken."
         create_teacher(teacher_username, teacher_pass, teacher_name)
         return True, "Account created. You can sign in now."
     except Exception:

@@ -112,8 +112,13 @@ def student_login():
         if photo_source:
             img = np.array(Image.open(photo_source))
 
-            with st.spinner("Recognising..."):
-                detected, _, num_faces = predict_attendance(img)
+            try:
+                with st.spinner("Recognising..."):
+                    detected, _, num_faces = predict_attendance(img)
+                    students = get_all_students() if detected else []
+            except Exception:
+                st.error("We couldn't reach the attendance service. Check your connection and try again.")
+                return
 
             if num_faces == 0:
                 st.warning("No face detected. Make sure your face is well lit and centred.")
@@ -121,7 +126,7 @@ def student_login():
                 st.warning("Multiple faces detected. Only you should be in frame.")
             elif detected:
                 student_id = list(detected.keys())[0]
-                student = next((s for s in get_all_students() if s["student_id"] == student_id), None)
+                student = next((s for s in students if s["student_id"] == student_id), None)
                 if student:
                     st.session_state.is_logged_in = True
                     st.session_state.user_role = "student"
